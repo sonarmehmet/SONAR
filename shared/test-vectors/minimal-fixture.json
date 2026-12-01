@@ -1,0 +1,73 @@
+{
+  "schemaVersion": "0.2.0",
+  "company": {
+    "id": "sirket",
+    "name": "SONAR"
+  },
+  "floors": [
+    {
+      "id": "kat0",
+      "name": "Zemin",
+      "order": 0,
+      "plateCols": 12,
+      "plateRows": 8
+    },
+    {
+      "id": "kat1",
+      "name": "1. Kat",
+      "order": 1,
+      "plateCols": 12,
+      "plateRows": 8
+    }
+  ],
+  "departments": [
+    {
+      "id": "dep-a",
+      "name": "Test Departman A",
+      "floorId": "kat1",
+      "order": 1,
+      "cols": 4,
+      "rows": 3
+    },
+    {
+      "id": "dep-b",
+      "name": "Test Departman B",
+      "floorId": "kat1",
+      "order": 2,
+      "cols": 4,
+      "rows": 3
+    }
+  ],
+  "rooms": [
+    {
+      "id": "oda-1",
+      "name": "Test Resepsiyon",
+      "type": "reception",
+      "floorId": "kat0",
+      "order": 1,
+      "cols": 6,
+      "rows": 3
+    }
+  ],
+  "staff": [
+    {
+      "id": "kisi-1",
+      "name": "Test Personel",
+      "kind": "ai",
+      "departmentId": "dep-a",
+      "status": "idle",
+      "provider": "test",
+      "model": "test"
+    }
+  ],
+  "appLinks": [
+    {
+      "id": "app-1",
+      "name": "Test Uygulama",
+      "departmentId": "dep-a",
+      "level": "launch",
+      "launchUrl": "https://example.com"
+    }
+  ],
+  "approvals": []
+}

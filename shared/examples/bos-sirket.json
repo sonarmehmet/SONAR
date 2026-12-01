@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "0.2.0",
+  "company": { "id": "sirket", "name": "SONAR" },
+  "floors": [],
+  "departments": [],
+  "rooms": [],
+  "staff": [],
+  "appLinks": [],
+  "approvals": []
+}

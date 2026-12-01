@@ -1,0 +1,94 @@
+{
+  "_not": "Elle hesaplanmış resmi test vektörleri. Mobil ve web yerleşim kodu bunlarla doğrulanır.",
+  "gap": 1,
+  "cases": [
+    {
+      "name": "tek satira iki blok, ucuncu alt satira",
+      "floor": { "plateCols": 12, "plateRows": 8 },
+      "blocks": [
+        { "id": "a", "order": 1, "cols": 4, "rows": 3 },
+        { "id": "b", "order": 2, "cols": 4, "rows": 3 },
+        { "id": "c", "order": 3, "cols": 3, "rows": 3 }
+      ],
+      "expected": {
+        "placements": [
+          { "id": "a", "col": 0, "row": 0, "cols": 4, "rows": 3 },
+          { "id": "b", "col": 5, "row": 0, "cols": 4, "rows": 3 },
+          { "id": "c", "col": 0, "row": 4, "cols": 3, "rows": 3 }
+        ],
+        "overflow": [],
+        "oversize": []
+      }
+    },
+    {
+      "name": "kat dolu: tasan blok atlanir, kucuk blok bos yere oturur",
+      "floor": { "plateCols": 6, "plateRows": 4 },
+      "blocks": [
+        { "id": "a", "order": 1, "cols": 4, "rows": 3 },
+        { "id": "b", "order": 2, "cols": 4, "rows": 3 },
+        { "id": "c", "order": 3, "cols": 1, "rows": 1 }
+      ],
+      "expected": {
+        "placements": [
+          { "id": "a", "col": 0, "row": 0, "cols": 4, "rows": 3 },
+          { "id": "c", "col": 5, "row": 0, "cols": 1, "rows": 1 }
+        ],
+        "overflow": ["b"],
+        "oversize": []
+      }
+    },
+    {
+      "name": "plakadan buyuk blok oversize",
+      "floor": { "plateCols": 12, "plateRows": 8 },
+      "blocks": [
+        { "id": "x", "order": 1, "cols": 13, "rows": 2 },
+        { "id": "y", "order": 2, "cols": 2, "rows": 2 }
+      ],
+      "expected": {
+        "placements": [{ "id": "y", "col": 0, "row": 0, "cols": 2, "rows": 2 }],
+        "overflow": [],
+        "oversize": ["x"]
+      }
+    },
+    {
+      "name": "esit order id sirasina bakar",
+      "floor": { "plateCols": 12, "plateRows": 8 },
+      "blocks": [
+        { "id": "b", "order": 1, "cols": 2, "rows": 2 },
+        { "id": "a", "order": 1, "cols": 2, "rows": 2 }
+      ],
+      "expected": {
+        "placements": [
+          { "id": "a", "col": 0, "row": 0, "cols": 2, "rows": 2 },
+          { "id": "b", "col": 3, "row": 0, "cols": 2, "rows": 2 }
+        ],
+        "overflow": [],
+        "oversize": []
+      }
+    },
+    {
+      "name": "satir yuksekligi en uzun bloktan",
+      "floor": { "plateCols": 12, "plateRows": 10 },
+      "blocks": [
+        { "id": "a", "order": 1, "cols": 4, "rows": 2 },
+        { "id": "b", "order": 2, "cols": 4, "rows": 5 },
+        { "id": "c", "order": 3, "cols": 4, "rows": 2 }
+      ],
+      "expected": {
+        "placements": [
+          { "id": "a", "col": 0, "row": 0, "cols": 4, "rows": 2 },
+          { "id": "b", "col": 5, "row": 0, "cols": 4, "rows": 5 },
+          { "id": "c", "col": 0, "row": 6, "cols": 4, "rows": 2 }
+        ],
+        "overflow": [],
+        "oversize": []
+      }
+    },
+    {
+      "name": "bos kat",
+      "floor": { "plateCols": 12, "plateRows": 8 },
+      "blocks": [],
+      "expected": { "placements": [], "overflow": [], "oversize": [] }
+    }
+  ]
+}

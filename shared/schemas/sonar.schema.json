@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sonar.local/schemas/sonar.schema.json",
+  "title": "SONAR sirket verisi",
+  "description": "Sözleşme v0.2.0. Şirketin tüm yapısı veridir: kat, departman, oda, personel, uygulama bağlantısı, onay.",
+  "type": "object",
+  "required": ["schemaVersion", "company", "floors", "departments", "rooms", "staff", "appLinks", "approvals"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "0.2.0" },
+    "company": { "$ref": "#/$defs/company" },
+    "floors": { "type": "array", "items": { "$ref": "#/$defs/floor" } },
+    "departments": { "type": "array", "items": { "$ref": "#/$defs/department" } },
+    "rooms": { "type": "array", "items": { "$ref": "#/$defs/room" } },
+    "staff": { "type": "array", "items": { "$ref": "#/$defs/staff" } },
+    "appLinks": { "type": "array", "items": { "$ref": "#/$defs/appLink" } },
+    "approvals": { "type": "array", "items": { "$ref": "#/$defs/approval" } }
+  },
+  "$defs": {
+    "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[A-Za-z0-9_-]+$" },
+    "isoTime": { "type": "string", "format": "date-time" },
+    "company": {
+      "type": "object",
+      "required": ["id", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "minLength": 1 },
+        "createdAt": { "$ref": "#/$defs/isoTime" }
+      }
+    },
+    "floor": {
+      "type": "object",
+      "description": "order: 0 zemin, pozitif üst katlar, negatif bodrum. Plaka hücre cinsinden.",
+      "required": ["id", "name", "order", "plateCols", "plateRows"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "minLength": 1 },
+        "order": { "type": "integer" },
+        "plateCols": { "type": "integer", "minimum": 1, "maximum": 64 },
+        "plateRows": { "type": "integer", "minimum": 1, "maximum": 64 }
+      }
+    },
+    "department": {
+      "type": "object",
+      "required": ["id", "name", "floorId", "order", "cols", "rows"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "minLength": 1 },
+        "floorId": { "$ref": "#/$defs/id" },
+        "order": { "type": "integer" },
+        "cols": { "type": "integer", "minimum": 1 },
+        "rows": { "type": "integer", "minimum": 1 },
+        "managerId": { "$ref": "#/$defs/id" },
+        "description": { "type": "string" }
+      }
+    },
+    "room": {
+      "type": "object",
+      "required": ["id", "name", "type", "floorId", "order", "cols", "rows"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "minLength": 1 },
+        "type": {
+          "enum": ["reception", "openOffice", "executive", "meeting", "lounge", "training", "rnd", "controlCenter", "server", "other"]
+        },
+        "floorId": { "$ref": "#/$defs/id" },
+        "order": { "type": "integer" },
+        "cols": { "type": "integer", "minimum": 1 },
+        "rows": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "staff": {
+      "type": "object",
+      "required": ["id", "name", "kind", "departmentId", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "minLength": 1 },
+        "kind": { "enum": ["human", "ai"] },
+        "title": { "type": "string" },
+        "departmentId": { "$ref": "#/$defs/id" },
+        "roomId": { "$ref": "#/$defs/id" },
+        "status": { "enum": ["idle", "working", "waiting", "error"] },
+        "provider": { "type": "string" },
+        "model": { "type": "string" },
+        "tools": { "type": "array", "items": { "type": "string" } },
+        "permissions": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "appLink": {
+      "type": "object",
+      "description": "Bir departmana bağlı uygulama. level: launch (aç), summary (salt okunur özet), action (onaylı eylem).",
+      "required": ["id", "name", "departmentId", "level"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "minLength": 1 },
+        "departmentId": { "$ref": "#/$defs/id" },
+        "level": { "enum": ["launch", "summary", "action"] },
+        "launchUrl": { "type": "string" },
+        "summaryEndpoint": { "type": "string" },
+        "requiresApproval": { "type": "boolean" }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "required": ["id", "kind", "status", "requestedBy", "createdAt"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "kind": { "enum": ["financial", "delete", "criticalSetting", "externalSend", "productionChange", "other"] },
+        "status": { "enum": ["pending", "approved", "rejected"] },
+        "requestedBy": { "$ref": "#/$defs/id" },
+        "summary": { "type": "string" },
+        "createdAt": { "$ref": "#/$defs/isoTime" },
+        "decidedAt": { "$ref": "#/$defs/isoTime" }
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "color": {
+    "bg": "#0a0c0d",
+    "surface": "#121517",
+    "surfaceAlt": "#1a1e21",
+    "line": "#2a3035",
+    "text": "#e8ecee",
+    "textMuted": "#8b959b",
+    "accent": "#2ecc71",
+    "accentDim": "#1f7a45",
+    "danger": "#e5534b",
+    "warn": "#d9a43b",
+    "slab": "#15181a",
+    "glass": "#9fb7c2",
+    "block": "#23282c",
+    "blockRoom": "#1c2125"
+  },
+  "radius": { "sm": 6, "md": 10 },
+  "scene": { "cell": 1, "floorHeight": 3.4, "slabThickness": 0.16, "blockHeight": 2.3 }
+}
