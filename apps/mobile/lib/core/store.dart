@@ -26,15 +26,58 @@ class Store extends ChangeNotifier {
   final SyncAdapter _adapter;
   final DateTime Function() _clock;
   SonarData _data;
+  void Function()? _unsubRemote;
+
+  /// Uzak veri okunamadı/geçersizse true: yazmalar, verinin üzerine yazılmasın diye engellenir
+  /// (içe aktarma [replaceAll] hariç, o bilinçli bir kurtarmadır).
+  bool _blocked = false;
+  bool get blocked => _blocked;
 
   SonarData get data => _data;
+  SyncAdapter get adapter => _adapter;
   String get adapterLabel => _adapter.label;
 
-  Future<void> init() async {
-    final loaded = await _adapter.load();
-    if (loaded != null && validateData(loaded.toJson()).isEmpty) {
-      _commit(loaded, persist: false);
+  /// Yükler ve uzak değişikliklere abone olur. [fallback]: kaynakta hiç kayıt yoksa (null)
+  /// oradaki geçerli veri (ör. yerel kayıt) ilk kez yüklenir ve kaynağa yazılır.
+  Future<void> init({SyncAdapter? fallback}) async {
+    SonarData? loaded;
+    try {
+      loaded = await _adapter.load();
+    } catch (_) {
+      // Okunamadı (bozuk veri ya da bağlantı yok): üzerine yazmamak için yazmaları kapat.
+      _blocked = true;
+      _adapter.reportInvalid();
+      notifyListeners();
+      return;
     }
+    if (loaded != null) {
+      if (validateData(loaded.toJson()).isEmpty) {
+        _commit(loaded, persist: false);
+      } else {
+        _blocked = true;
+        _adapter.reportInvalid();
+        notifyListeners();
+      }
+    } else if (fallback != null) {
+      final local = await fallback.load();
+      if (local != null && validateData(local.toJson()).isEmpty && local.floors.isNotEmpty) {
+        _commit(local);
+      }
+    }
+    _unsubRemote = _adapter.subscribe((remote) {
+      if (validateData(remote.toJson()).isNotEmpty) {
+        _adapter.reportInvalid();
+        return;
+      }
+      _commit(remote, persist: false);
+    });
+  }
+
+  @override
+  void dispose() {
+    _unsubRemote?.call();
+    _unsubRemote = null;
+    super.dispose();
   }
 
   void _commit(SonarData next, {bool persist = true}) {
@@ -45,6 +88,7 @@ class Store extends ChangeNotifier {
 
   /// Geçerliyse kaydeder; geçersizse l10n hata anahtarı döner.
   String? _tryCommit(SonarData candidate) {
+    if (_blocked) return 'err.sync_blocked';
     if (validateData(candidate.toJson()).isNotEmpty) return 'err.import_invalid';
     _commit(candidate);
     return null;
@@ -71,6 +115,7 @@ class Store extends ChangeNotifier {
 
   /// Silme; bağlı kayıt varsa engellenir.
   String? remove(Collection col, String id) {
+    if (_blocked) return 'err.sync_blocked';
     final d = _data;
     switch (col) {
       case Collection.floors:
@@ -151,6 +196,7 @@ class Store extends ChangeNotifier {
   List<String> replaceAll(Object? json) {
     final errs = validateData(json);
     if (errs.isNotEmpty) return errs;
+    _blocked = false;
     _commit(SonarData.fromJson(json! as Map<String, dynamic>));
     return [];
   }

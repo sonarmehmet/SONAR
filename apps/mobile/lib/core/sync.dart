@@ -1,5 +1,5 @@
-// Senkron adaptörü sınırı (docs/01 K1). Şimdi yalnız yerel adaptör vardır;
-// bulut adaptörü aynı arayüzü uygulayacak.
+// Senkron adaptörü sınırı (docs/01 K1; web: apps/web/src/core/sync.ts ile aynı sözleşme).
+// Yerel (SharedPreferences) ve bulut (cloud_adapter.dart) adaptörleri uygular.
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
@@ -7,24 +7,44 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'models.dart';
 import 'validate.dart';
 
+enum SyncStatus { idle, pending, error }
+
+/// Uzak veri okunamadı ya da şemaya uymuyor. Depo bunu görünce yazmaları engeller
+/// (yerel veri, bozuk/okunamayan uzak verinin üzerine yazılmaz).
+class InvalidRemoteData implements Exception {
+  const InvalidRemoteData([this.detail]);
+
+  final String? detail;
+
+  @override
+  String toString() => 'InvalidRemoteData${detail == null ? '' : ': $detail'}';
+}
+
 abstract class SyncAdapter {
   String get label;
+
+  /// Kayıt yoksa null. Okunamıyor/geçersizse [InvalidRemoteData] fırlatır.
   Future<SonarData?> load();
   Future<void> save(SonarData data);
 
-  /// Uzaktan değişiklik dinleme (yerel adaptörde yok).
-  Stream<SonarData>? get changes => null;
+  /// Uzak değişiklikleri bildirir; kendi yazmalarının yankısını BİLDİRMEZ.
+  /// Dinlemeyi bırakan işlevi döner; desteklemeyen adaptör null döner.
+  void Function()? subscribe(void Function(SonarData data) cb) => null;
+
+  SyncStatus get status => SyncStatus.idle;
+
+  void Function() onStatus(void Function(SyncStatus s) cb) => () {};
+
+  /// Depo, uzak veriyi geçersiz bulduğunda çağırır.
+  void reportInvalid() {}
 }
 
 /// Web'deki `sonar.data.v1` anahtarıyla aynı veriyi (JSON) bu cihazda saklar.
-class LocalAdapter implements SyncAdapter {
+class LocalAdapter extends SyncAdapter {
   static const String key = 'sonar.data.v1';
 
   @override
   String get label => 'local';
-
-  @override
-  Stream<SonarData>? get changes => null;
 
   @override
   Future<SonarData?> load() async {
@@ -52,7 +72,7 @@ class LocalAdapter implements SyncAdapter {
 }
 
 /// Testler için bellek içi adaptör.
-class MemoryAdapter implements SyncAdapter {
+class MemoryAdapter extends SyncAdapter {
   MemoryAdapter([this.stored]);
 
   SonarData? stored;
@@ -60,9 +80,6 @@ class MemoryAdapter implements SyncAdapter {
 
   @override
   String get label => 'memory';
-
-  @override
-  Stream<SonarData>? get changes => null;
 
   @override
   Future<SonarData?> load() async => stored;
