@@ -154,7 +154,7 @@ void main() {
     test('karara bağlanmış onay tekrar değiştirilemez', () {
       final s = Store(MemoryAdapter(), initial: withApproval());
       s.decideApproval('onay-1', ApprovalStatus.rejected);
-      expect(s.decideApproval('onay-1', ApprovalStatus.approved), 'err.approval_not_pending');
+      expect(s.decideApproval('onay-1', ApprovalStatus.approved), 'err.approval_decided');
       expect(s.data.approvals.single.status, ApprovalStatus.rejected);
     });
     test('onay kaydı olan personel silinemez', () {

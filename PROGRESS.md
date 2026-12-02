@@ -24,17 +24,10 @@ Son güncelleme: 2026-12-02 · Sözleşme: v0.2.0 · Aşama: kodlama (kullanıc�
 | Faz | İçerik | Sahip | Durum |
 |---|---|---|---|
 | F0 | Sözleşme v0.2.0: şema, yerleşim kuralı, vektörler, token, l10n | Ajan 1 | **bitti**; `shared/tools` testleri 8/8 geçti |
-<<<<<<< HEAD
 | F1 | Web: 3D bina, düzenleyici, ayrıntı paneli, içe/dışa aktarma, **onay merkezi** | Ajan 3 (Ajan 1 yazdı) | **bitti**; vitest 46/46, tsc, vite build, tarayıcıda uçtan uca denendi |
-| F2 | Mobil Flutter uygulaması | Ajan 2 | başlamadı — prompt: `docs/AJAN_PROMPTLARI.md` |
+| F2 | Mobil Flutter uygulaması | Ajan 2 | **kod yazıldı, DERLENMEDİ/TEST EDİLMEDİ** (ortamda Flutter yok): modeller, doğrulama, yerleşim portu, depo, yerel adaptör, 2D kat planı, düzenleyici, onay ekranı, testler. Sıradaki: `flutter create . --platforms=android` + `flutter analyze` + `flutter test` (bkz. `apps/mobile/README.md`) |
 | F3 | Senkron: web bulut adaptörü + giriş (kod hazır, sahte arka uçla testli); gerçek Firebase projesi bağlanınca canlı denenecek; mobil adaptör | Ajan 3 + 2 | web **kod bitti, gerçek Firestore'da denenmedi**; mobil bekliyor |
 | F4 | `launch` çalışıyor; `summary` sözleşmesi + kural parçası yazıldı (docs/03, `shared/schemas/app-summary.schema.json`, `firebase/sonar.rules.fragment`); okuyucu uygulaması ve `action` (docs/04 okunacak) yok | Ajan 1 | sözleşme taslağı **bitti**, uygulama başlamadı |
-=======
-| F1 | Web: 3D bina, düzenleyici (kat/departman/oda/personel/uygulama), ayrıntı paneli, içe/dışa aktarma | Ajan 3 (Ajan 1 yazdı) | **bitti**; vitest 17/17, tsc, vite build, tarayıcıda uçtan uca denendi (aşağıya bak) |
-| F2 | Mobil Flutter uygulaması | Ajan 2 | **kod yazıldı, DERLENMEDİ/TEST EDİLMEDİ** (ortamda Flutter yok): modeller, doğrulama, yerleşim portu, depo, yerel adaptör, 2D kat planı, düzenleyici, onay ekranı, testler. Sıradaki: `flutter create . --platforms=android` + `flutter analyze` + `flutter test` (bkz. `apps/mobile/README.md`) |
-| F3 | Senkron (bulut adaptörü) | Ajan 3 + 2 | K1 kararı bekliyor |
-| F4 | `launch` bağlama çalışıyor; `summary`/`action` sözleşmesi + sonar-finance bağlantısı | Ajan 1 | başlamadı (sonar-finance docs/02, docs/04, rules okunacak) |
->>>>>>> 4e210be (feat(mobile): Flutter ilk sürüm (F2) - modeller, yerleşim portu, depo, ekranlar, testler)
 | F5 | SONAR Mühendislik uygulaması | — | başlamadı |
 | F6 | AI personel hiyerarşisi, görev devri, toplantı, onay merkezi | — | başlamadı |
 | F7 | WACC bağlantısı | Ajan 1 | en son |
@@ -42,15 +35,10 @@ Son güncelleme: 2026-12-02 · Sözleşme: v0.2.0 · Aşama: kodlama (kullanıc�
 
 ## Doğrulama notları (dürüst durum)
 - Denendi: yerleşim vektörleri, depo kuralları, l10n anahtarları, şema+referans doğrulaması, Chromium'da (yazılım GL) ekleme/odak/seçim/kalıcılık/silme engeli/mobil genişlikte yatay taşma yok, konsol hatası yok.
-<<<<<<< HEAD
 - Bulut: adaptör mantığı sahte Firestore ile 17 testte doğrulandı (ilk yükleme, fark alma, 500'lük parçalama, iki istemci, yankı bastırma, hata sonrası veri kaybı olmaması). Sahte yapılandırmayla giriş ekranı ve hatalı giriş mesajı tarayıcıda denendi.
 - **Denenmedi:** gerçek Firestore/Auth (bağlantı, kurallar, çevrimdışı kuyruk), gerçek GPU'da performans, Safari/Firefox, dokunmatik orbit, 40+ katlı büyük veri, mobil uygulama (yazılmadı), `firebase/sonar.rules.fragment` emülatörde.
-- Bilinen sınırlar: `summary`/`action` seviyeleri yalnız etiket; bulut ayarı yoksa veri tarayıcıya özel (apps/web/.env.example); bulutta şirket belgesindeki ad değişikliği canlı izlenmez; personel 3D'de noktayla gösterilmiyor, panelde listeleniyor.
-=======
-- **Denenmedi:** gerçek GPU'da performans, Safari/Firefox, dokunmatik cihazda orbit, 40+ katlı büyük veri, mobil uygulama (yok).
 - **Mobil (F2) denenmedi:** `flutter analyze`/`flutter test` hiç çalışmadı; yazılan testler (yerleşim vektörleri, depo kuralları, doğrulama, assets eşitliği) geçti denemez. Çalıştırılabilenler denendi: `tool/sync_shared.sh --check` tamam, mobil l10n anahtarları ortak anahtarlarla çakışmıyor, kodda kullanılan statik l10n anahtarlarının hepsi tanımlı.
-- Bilinen sınırlar: `summary`/`action` seviyeleri yalnız etiket; veri şimdilik tarayıcıya özel (senkron yok); personel 3D'de noktayla gösterilmiyor, panelde listeleniyor.
->>>>>>> 4e210be (feat(mobile): Flutter ilk sürüm (F2) - modeller, yerleşim portu, depo, ekranlar, testler)
+- Bilinen sınırlar: `summary`/`action` seviyeleri yalnız etiket; bulut ayarı yoksa veri tarayıcıya özel (apps/web/.env.example); bulutta şirket belgesindeki ad değişikliği canlı izlenmez; personel 3D'de noktayla gösterilmiyor, panelde listeleniyor.
 
 ## Talepler
 | Tarih | İsteyen | Talep | Durum |

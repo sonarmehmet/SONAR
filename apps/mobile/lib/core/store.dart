@@ -106,7 +106,7 @@ class Store extends ChangeNotifier {
     final i = _data.approvals.indexWhere((a) => a.id == id);
     if (i < 0) return 'err.import_invalid';
     final current = _data.approvals[i];
-    if (current.status != ApprovalStatus.pending) return 'err.approval_not_pending';
+    if (current.status != ApprovalStatus.pending) return 'err.approval_decided';
     final next = [..._data.approvals];
     next[i] = current.decided(decision, _clock().toUtc().toIso8601String());
     return _tryCommit(_data.copyWith(approvals: next));

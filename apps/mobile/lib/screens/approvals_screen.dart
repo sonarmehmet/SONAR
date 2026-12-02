@@ -29,9 +29,9 @@ class ApprovalsScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text(t('approvals.title'), style: Theme.of(context).textTheme.titleLarge),
+        Text(t('approval.title'), style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 8),
-        if (pending.isEmpty) Text(t('approvals.empty'), style: TextStyle(color: tk.color('textMuted'))),
+        if (pending.isEmpty) Text(t('approval.empty'), style: TextStyle(color: tk.color('textMuted'))),
         for (final a in pending)
           Card(
             child: Padding(
@@ -42,7 +42,7 @@ class ApprovalsScreen extends StatelessWidget {
                   Text(t('approval.kind.${a.kind.name}'), style: Theme.of(context).textTheme.titleMedium),
                   if (a.summary != null) Text(a.summary!),
                   Text(
-                    t('approvals.by', {'name': who(a.requestedBy)}),
+                    '${t('approval.requested_by')}: ${who(a.requestedBy)}',
                     style: TextStyle(color: tk.color('textMuted')),
                   ),
                   const SizedBox(height: 8),
@@ -51,12 +51,12 @@ class ApprovalsScreen extends StatelessWidget {
                     children: [
                       TextButton(
                         onPressed: () => decide(a, ApprovalStatus.rejected),
-                        child: Text(t('btn.reject'), style: TextStyle(color: tk.color('danger'))),
+                        child: Text(t('approval.reject'), style: TextStyle(color: tk.color('danger'))),
                       ),
                       const SizedBox(width: 8),
                       FilledButton(
                         onPressed: () => decide(a, ApprovalStatus.approved),
-                        child: Text(t('btn.approve')),
+                        child: Text(t('approval.approve')),
                       ),
                     ],
                   ),
@@ -66,7 +66,7 @@ class ApprovalsScreen extends StatelessWidget {
           ),
         if (done.isNotEmpty) ...[
           const SizedBox(height: 16),
-          Text(t('approvals.history'), style: Theme.of(context).textTheme.titleMedium),
+          Text(t('approval.decided'), style: Theme.of(context).textTheme.titleMedium),
           for (final a in done)
             ListTile(
               contentPadding: EdgeInsets.zero,
