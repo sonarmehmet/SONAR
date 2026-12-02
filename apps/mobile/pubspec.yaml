@@ -1,0 +1,25 @@
+name: sonar_mobile
+description: SONAR mobil uygulaması (Dijital Ofis). Web ile aynı veri sözleşmesini (v0.2.0) kullanır.
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  shared_preferences: ^2.2.3
+  url_launcher: ^6.2.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/l10n/tr.json
+    - assets/l10n/mobile.tr.json
+    - assets/design-tokens.json
