@@ -33,6 +33,14 @@ Son güncelleme: 2026-12-02 · Sözleşme: v0.2.0 · Aşama: kodlama (kullanıc�
 | F7 | WACC bağlantısı | Ajan 1 | en son |
 | F8 | Logo (SM), departmanların birlikte girilmesi | kullanıcı + Ajan 1 | en son |
 
+## Sahiplenilen işler (çakışma önleme — başlamadan önce buraya bak, başlarken buraya yaz)
+| Tarih | Ajan | İş | Dokunulan yerler | Durum |
+|---|---|---|---|---|
+| 2026-12-02 | Ajan 2 (mobil) | Mobil ilk sürüm: modeller, doğrulama, yerleşim portu, depo, yerel adaptör, 2D plan, düzenleyici, onay listesi | `apps/mobile/**` | **yapıldı**, derlenmedi |
+| 2026-12-02 | Ajan 2 (mobil) | Mobil: onay talebi oluşturma, içe/dışa aktarma (JSON, panoya kopyala/yapıştır) | yalnız `apps/mobile/lib/**`, `apps/mobile/test/**` | **devam ediyor** |
+| 2026-12-02 | Ajan 2 (mobil) | Mobil bulut adaptörü + giriş ekranı | `apps/mobile/**` | **K4 onayı bekliyor**, başlamadı; başka ajan alabilir, almadan önce buraya yaz |
+Kural: Bir iş burada başkasına yazılıysa onu alma; web (`apps/web`), `shared/`, `docs/`, `.github/` dosyalarına mobil ajan **dokunmaz** (talep yazar).
+
 ## Doğrulama notları (dürüst durum)
 - Denendi: yerleşim vektörleri, depo kuralları, l10n anahtarları, şema+referans doğrulaması, Chromium'da (yazılım GL) ekleme/odak/seçim/kalıcılık/silme engeli/mobil genişlikte yatay taşma yok, konsol hatası yok.
 - Bulut: adaptör mantığı sahte Firestore ile 17 testte doğrulandı (ilk yükleme, fark alma, 500'lük parçalama, iki istemci, yankı bastırma, hata sonrası veri kaybı olmaması). Sahte yapılandırmayla giriş ekranı ve hatalı giriş mesajı tarayıcıda denendi.
