@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sonar.local/schemas/app-summary.schema.json",
+  "title": "SONAR uygulama özeti (summary seviyesi)",
+  "description": "Sözleşme taslağı v0.1. Bağlı bir uygulamanın salt okunur özeti. Para tam sayı kuruş; float yok.",
+  "type": "object",
+  "required": ["appId", "fetchedAt", "status", "metrics"],
+  "additionalProperties": false,
+  "properties": {
+    "appId": { "type": "string", "minLength": 1 },
+    "fetchedAt": { "type": "string", "format": "date-time" },
+    "sourceUpdatedAt": { "type": "string", "format": "date-time" },
+    "status": { "enum": ["ok", "stale", "error"] },
+    "errorKey": { "type": "string" },
+    "currency": { "type": "string", "minLength": 3, "maxLength": 3 },
+    "metrics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["key", "labelKey", "kind", "value"],
+        "additionalProperties": false,
+        "properties": {
+          "key": { "type": "string", "minLength": 1 },
+          "labelKey": { "type": "string", "minLength": 1 },
+          "kind": { "enum": ["money", "count", "text"] },
+          "value": {
+            "description": "money: tam sayı kuruş; count: tam sayı; text: metin.",
+            "oneOf": [{ "type": "integer" }, { "type": "string" }]
+          },
+          "unit": { "type": "string" }
+        }
+      }
+    }
+  }
+}
