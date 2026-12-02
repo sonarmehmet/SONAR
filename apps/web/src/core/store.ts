@@ -13,15 +13,34 @@ export function makeId(prefix: string): string {
 export class Store {
   private data: SonarData;
   private listeners = new Set<Listener>();
-  constructor(private adapter: SyncAdapter, initial: SonarData = emptyData()) { this.data = initial; }
+  private unsubRemote: (() => void) | null = null;
+  /** Uzak veri okunamadıysa true: yazmalar, verinin üzerine yazılmasın diye engellenir (replaceAll hariç). */
+  private blocked = false;
+  constructor(readonly adapter: SyncAdapter, initial: SonarData = emptyData()) { this.data = initial; }
 
   getSnapshot = (): SonarData => this.data;
   subscribe = (l: Listener): (() => void) => { this.listeners.add(l); return () => this.listeners.delete(l); };
 
-  async init(): Promise<void> {
+  /**
+   * Yükler ve uzak değişikliklere abone olur. `fallback`: kaynakta hiç kayıt yoksa (null) oradaki
+   * geçerli veri (ör. yerel kayıt) ilk kez yüklenir ve kaynağa yazılır.
+   */
+  async init(fallback?: SyncAdapter): Promise<void> {
     const loaded = await this.adapter.load();
-    if (loaded && validateData(loaded).length === 0) this.commit(loaded, false);
+    if (loaded) {
+      if (validateData(loaded).length === 0) this.commit(loaded, false);
+      else { this.blocked = true; this.adapter.reportInvalid?.(); }
+    } else if (fallback) {
+      const local = await fallback.load();
+      if (local && validateData(local).length === 0 && local.floors.length > 0) this.commit(local, true);
+    }
+    this.unsubRemote = this.adapter.subscribe?.((remote) => {
+      if (validateData(remote).length) { this.adapter.reportInvalid?.(); return; }
+      this.commit(remote, false);
+    }) ?? null;
   }
+
+  dispose(): void { this.unsubRemote?.(); this.unsubRemote = null; }
 
   private commit(next: SonarData, persist = true): void {
     this.data = next;
@@ -31,6 +50,7 @@ export class Store {
 
   /** Ekler veya günceller. Hata anahtarı döner (l10n), başarıda null. */
   upsert(col: Collection, item: Item): string | null {
+    if (this.blocked) return 'err.sync_blocked';
     const list = this.data[col] as unknown as Item[];
     const exists = list.some((x) => x.id === item.id);
     if (col === 'approvals') {
@@ -46,6 +66,7 @@ export class Store {
 
   /** Silme; bağlı kayıt varsa engellenir (veri kaybı yok). */
   remove(col: Collection, id: string): string | null {
+    if (this.blocked) return 'err.sync_blocked';
     const d = this.data;
     if (col === 'approvals' && d.approvals.some((x) => x.id === id && x.status !== 'pending')) return 'err.approval_decided';
     if (col === 'staff' && d.approvals.some((x) => x.requestedBy === id)) return 'err.staff_has_approvals';
@@ -100,6 +121,7 @@ export class Store {
   replaceAll(data: unknown): string[] {
     const errs = validateData(data);
     if (errs.length) return errs;
+    this.blocked = false;
     this.commit(data as SonarData);
     return [];
   }

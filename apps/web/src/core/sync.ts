@@ -1,12 +1,20 @@
-// Senkron adaptörü sınırı. Şimdi yalnız yerel (localStorage). Mobil ile gerçek senkron için
-// aynı arayüzü uygulayan bir bulut adaptörü eklenecek (karar: docs/01-mimari.md).
+// Senkron adaptörü sınırı. Yerel (localStorage) ve bulut (cloudAdapter.ts) uygular.
+// Mobil de aynı sözleşmeyi uygular (docs/01-mimari.md, K1).
 import type { SonarData } from './types';
+
+export type SyncStatus = 'idle' | 'pending' | 'error';
 
 export interface SyncAdapter {
   readonly label: string;
+  /** Kayıt yoksa null. */
   load(): Promise<SonarData | null>;
   save(data: SonarData): Promise<void>;
+  /** Uzak değişiklikleri bildirir; kendi yazmalarının yankısını BİLDİRMEZ. */
   subscribe?(cb: (data: SonarData) => void): () => void;
+  status?(): SyncStatus;
+  onStatus?(cb: (s: SyncStatus) => void): () => void;
+  /** Depo, uzak veriyi geçersiz bulduğunda çağırır. */
+  reportInvalid?(): void;
 }
 
 const KEY = 'sonar.data.v1';

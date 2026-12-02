@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { Store } from './core/store';
-import { LocalAdapter } from './core/sync';
+import type { Store } from './core/store';
+import type { SyncStatus } from './core/sync';
 import { layoutBuilding } from './core/layout';
 import { t } from './core/l10n';
 import { BuildingScene, type Quality, type Selection } from './scene/BuildingScene';
@@ -8,15 +8,15 @@ import { Editor } from './ui/Editor';
 import { Details } from './ui/Details';
 import { Approvals } from './ui/Approvals';
 
-const store = new Store(new LocalAdapter());
-
 function loadQuality(): Quality {
   try { return localStorage.getItem('sonar.quality') === 'low' ? 'low' : 'high'; } catch { return 'high'; }
 }
 
-export default function App() {
+export default function App({ store, onSignOut }: { store: Store; onSignOut?: () => void }) {
   const data = useSyncExternalStore(store.subscribe, store.getSnapshot);
-  const [ready, setReady] = useState(false);
+  const ready = true; // depo, App'e verilmeden önce yüklenmiş olur (Root/CloudGate)
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>(() => store.adapter.status?.() ?? 'idle');
+  const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine));
   const [selection, setSelection] = useState<Selection | null>(null);
   const [focusFloorId, setFocusFloorId] = useState<string | null>(null);
   const [quality, setQuality] = useState<Quality>(loadQuality);
@@ -25,7 +25,12 @@ export default function App() {
   const [importErrors, setImportErrors] = useState<string[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => { void store.init().then(() => setReady(true)); }, []);
+  useEffect(() => store.adapter.onStatus?.(setSyncStatus), [store]);
+  useEffect(() => {
+    const up = () => setOnline(true), down = () => setOnline(false);
+    window.addEventListener('online', up); window.addEventListener('offline', down);
+    return () => { window.removeEventListener('online', up); window.removeEventListener('offline', down); };
+  }, []);
   useEffect(() => { try { localStorage.setItem('sonar.quality', quality); } catch { /* yok say */ } }, [quality]);
   // Seçili/odaklı kayıt silinirse temizle.
   useEffect(() => {
@@ -64,6 +69,10 @@ export default function App() {
     if (fileRef.current) fileRef.current.value = '';
   };
 
+  const syncNote = store.adapter.label === 'local' ? t('sync.local')
+    : !online ? t('sync.offline')
+    : syncStatus === 'error' ? t('sync.cloud_error')
+    : syncStatus === 'pending' ? t('sync.cloud_pending') : t('sync.cloud');
   const pendingCount = data.approvals.filter((a) => a.status === 'pending').length;
   const floorsSorted = [...data.floors].sort((a, b) => b.order - a.order);
 
@@ -80,6 +89,7 @@ export default function App() {
           <button onClick={() => setResetSignal((n) => n + 1)}>{t('btn.reset_view')}</button>
           <button onClick={exportJson}>{t('btn.export')}</button>
           <button onClick={() => fileRef.current?.click()}>{t('btn.import')}</button>
+          {onSignOut && <button onClick={onSignOut}>{t('auth.sign_out')}</button>}
           <input ref={fileRef} type="file" accept="application/json" hidden onChange={(e) => void importJson(e.target.files?.[0])} />
         </div>
       </header>
@@ -124,7 +134,7 @@ export default function App() {
           {panel === 'details' && <Details data={data} selection={selection} />}
           {panel === 'editor' && <Editor data={data} store={store} />}
           {panel === 'approvals' && <Approvals data={data} store={store} />}
-          <p className="muted small">{t('sync.local')}</p>
+          <p className={`muted small${syncStatus === 'error' ? ' error' : ''}`} role="status">{syncNote}</p>
         </aside>
       </main>
     </div>

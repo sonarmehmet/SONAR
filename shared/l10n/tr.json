@@ -110,5 +110,7 @@
   "sync.cloud_error": "Bulut senkron hatası",
   "sync.offline": "Çevrimdışı",
   "err.staff_has_approvals": "Personelin onay kayıtları var; denetim için silinemez.",
-  "err.summary_required": "Özet gerekli."
+  "err.summary_required": "Özet gerekli.",
+  "err.sync_blocked": "Bulut verisi okunamadı; değişiklikler kaydedilmiyor.",
+  "auth.loading": "Bağlanıyor…"
 }
