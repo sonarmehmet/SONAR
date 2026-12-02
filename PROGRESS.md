@@ -39,6 +39,7 @@ Son güncelleme: 2026-12-02 · Sözleşme: v0.2.0 · Aşama: kodlama (kullanıc�
 | 2026-12-02 | Ajan 2 (mobil) | Mobil ilk sürüm: modeller, doğrulama, yerleşim portu, depo, yerel adaptör, 2D plan, düzenleyici, onay listesi | `apps/mobile/**` | **yapıldı**, derlenmedi |
 | 2026-12-02 | Ajan 2 (mobil) | Mobil: onay talebi oluşturma, içe/dışa aktarma (JSON, panoya kopyala/yapıştır) | yalnız `apps/mobile/lib/**`, `apps/mobile/test/**` | **yapıldı**, derlenmedi/test edilmedi |
 | 2026-12-02 | Ajan 2 (mobil) | Mobil bulut adaptörü (web `cloudAdapter.ts` portu) + giriş ekranı + Firebase köprüsü | yalnız `apps/mobile/**` | **yazıldı**; derlenmedi, testler (sahte sunucu) çalıştırılmadı, gerçek Firebase'e karşı denenmedi. Kurulum: `apps/mobile/README.md` "Bulut" |
+| 2026-12-02 | Ajan 2 (mobil) | Mobil `summary` okuyucusu (docs/03 taslağı: `companies/{cid}/stats/summary` -> AppSummary, kuruş/float yok, stale/error), departman ayrıntısında canlı özet kartı, düzenleyicide `summaryEndpoint` alanı | yalnız `apps/mobile/**` | **devam ediyor** (docs/03 taslak v0.1 ve K4'e dayanır; gerçek projede denenmedi) |
 Kural: Bir iş burada başkasına yazılıysa onu alma; web (`apps/web`), `shared/`, `docs/`, `.github/` dosyalarına mobil ajan **dokunmaz** (talep yazar).
 
 ## Doğrulama notları (dürüst durum)
