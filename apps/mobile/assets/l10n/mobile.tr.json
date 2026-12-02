@@ -1,5 +1,11 @@
 {
   "field.manager": "Yönetici",
   "field.room": "Oda",
-  "plan.size": "{cols} × {rows} hücre"
+  "plan.size": "{cols} × {rows} hücre",
+  "data.menu": "Veri",
+  "data.exported": "Veri panoya kopyalandı.",
+  "data.import_title": "İçe aktar",
+  "data.import_hint": "Dışa aktarılan JSON'u buraya yapıştır. Mevcut veri bununla değişir.",
+  "data.import_done": "İçe aktarıldı.",
+  "data.import_errors": "Hatalar:"
 }

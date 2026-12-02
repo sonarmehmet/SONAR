@@ -2,6 +2,7 @@
 // - Ekle/güncelle sonrası veri doğrulanır; geçersizse reddedilir.
 // - Silme, bağlı kayıt varken engellenir (değişmez kural 11).
 // - Hata anahtarı (l10n) döner, başarıda null.
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
@@ -110,6 +111,40 @@ class Store extends ChangeNotifier {
     final next = [..._data.approvals];
     next[i] = current.decided(decision, _clock().toUtc().toIso8601String());
     return _tryCommit(_data.copyWith(approvals: next));
+  }
+
+  /// Yeni onay talebi (bekliyor doğar). Web'deki `requestApproval` ile aynı kurallar.
+  String? requestApproval({
+    required ApprovalKind kind,
+    required String summary,
+    required String requestedBy,
+  }) {
+    final text = summary.trim();
+    if (text.isEmpty) return 'err.summary_required';
+    if (_data.staff.isEmpty) return 'err.need_staff';
+    final item = Approval(
+      id: makeId('onay'),
+      kind: kind,
+      status: ApprovalStatus.pending,
+      requestedBy: requestedBy,
+      summary: text,
+      createdAt: _clock().toUtc().toIso8601String(),
+    );
+    return _tryCommit(_data.copyWith(approvals: [..._data.approvals, item]));
+  }
+
+  /// Dışa aktarma: şemaya uygun, okunabilir JSON.
+  String exportJson() => const JsonEncoder.withIndent('  ').convert(_data.toJson());
+
+  /// İçe aktarma (metin): hata listesi döner; boşsa uygulandı.
+  List<String> importJson(String text) {
+    final Object? json;
+    try {
+      json = jsonDecode(text);
+    } on FormatException {
+      return ['err.import_invalid'];
+    }
+    return replaceAll(json);
   }
 
   /// İçe aktarma: hata listesi döner; boşsa uygulandı.

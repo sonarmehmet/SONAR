@@ -5,7 +5,8 @@ Web ile aynı veri sözleşmesini (v0.2.0) kullanır. Bina boş başlar; veriyi 
 ## Kapsam (ilk sürüm)
 - Kat seçici + 2D kat planı (docs/01 K2); departman/oda ayrıntısı, bağlı uygulamayı açma (`launch`).
 - Düzenleyici: kat, departman, oda, personel, uygulama bağlantısı ekle/düzenle/sil. Bağlı kayıt varken silme engellenir.
-- Onay bekleyenler: onayla / reddet (kayıt silinmez, durumu ve `decidedAt` yazılır).
+- Onaylar: yeni talep oluştur, onayla / reddet (kayıt silinmez, durumu ve `decidedAt` yazılır).
+- Veri: üst menüden dışa aktar (JSON panoya) / içe aktar (yapıştır, şemaya göre doğrulanır).
 - Yerleşim: `shared/reference/layout.mjs`'in Dart portu (`lib/core/layout.dart`).
 - Senkron: `SyncAdapter` + yerel adaptör (K1 kararına kadar). Bulut adaptörü sonra.
 

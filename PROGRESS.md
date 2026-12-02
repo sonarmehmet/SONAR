@@ -37,7 +37,7 @@ Son güncelleme: 2026-12-02 · Sözleşme: v0.2.0 · Aşama: kodlama (kullanıc�
 | Tarih | Ajan | İş | Dokunulan yerler | Durum |
 |---|---|---|---|---|
 | 2026-12-02 | Ajan 2 (mobil) | Mobil ilk sürüm: modeller, doğrulama, yerleşim portu, depo, yerel adaptör, 2D plan, düzenleyici, onay listesi | `apps/mobile/**` | **yapıldı**, derlenmedi |
-| 2026-12-02 | Ajan 2 (mobil) | Mobil: onay talebi oluşturma, içe/dışa aktarma (JSON, panoya kopyala/yapıştır) | yalnız `apps/mobile/lib/**`, `apps/mobile/test/**` | **devam ediyor** |
+| 2026-12-02 | Ajan 2 (mobil) | Mobil: onay talebi oluşturma, içe/dışa aktarma (JSON, panoya kopyala/yapıştır) | yalnız `apps/mobile/lib/**`, `apps/mobile/test/**` | **yapıldı**, derlenmedi/test edilmedi |
 | 2026-12-02 | Ajan 2 (mobil) | Mobil bulut adaptörü + giriş ekranı | `apps/mobile/**` | **K4 onayı bekliyor**, başlamadı; başka ajan alabilir, almadan önce buraya yaz |
 Kural: Bir iş burada başkasına yazılıysa onu alma; web (`apps/web`), `shared/`, `docs/`, `.github/` dosyalarına mobil ajan **dokunmaz** (talep yazar).
 

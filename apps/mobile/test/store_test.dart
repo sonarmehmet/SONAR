@@ -129,6 +129,23 @@ void main() {
     });
   });
 
+  group('dışa/içe aktarma', () {
+    test('dışa aktarılan metin geçerli ve geri alınınca aynı veri çıkar', () {
+      final a = _mk();
+      final text = a.exportJson();
+      expect(validateData(jsonDecode(text)), isEmpty);
+      final b = Store(MemoryAdapter());
+      expect(b.importJson(text), isEmpty);
+      expect(b.data.toJson(), a.data.toJson());
+    });
+    test('bozuk JSON ve geçersiz veri reddedilir, mevcut veri korunur', () {
+      final s = _mk();
+      expect(s.importJson('{bozuk'), ['err.import_invalid']);
+      expect(s.importJson('{"foo": 1}'), isNotEmpty);
+      expect(s.data.floors, hasLength(2));
+    });
+  });
+
   group('onay', () {
     SonarData withApproval() => SonarData.fromJson({
           ..._fixtureJson(),
@@ -156,6 +173,23 @@ void main() {
       s.decideApproval('onay-1', ApprovalStatus.rejected);
       expect(s.decideApproval('onay-1', ApprovalStatus.approved), 'err.approval_decided');
       expect(s.data.approvals.single.status, ApprovalStatus.rejected);
+    });
+    test('onay talebi bekliyor doğar, özet ve personel gerekir', () {
+      final s = Store(MemoryAdapter(), initial: withApproval(), clock: () => DateTime.utc(2026, 12, 2, 11));
+      expect(s.requestApproval(kind: ApprovalKind.delete, summary: '  ', requestedBy: 'kisi-1'), 'err.summary_required');
+      expect(s.requestApproval(kind: ApprovalKind.delete, summary: ' Kat sil ', requestedBy: 'kisi-1'), isNull);
+      final added = s.data.approvals.last;
+      expect(added.status, ApprovalStatus.pending);
+      expect(added.summary, 'Kat sil');
+      expect(added.decidedAt, isNull);
+      expect(added.createdAt, '2026-12-02T11:00:00.000Z');
+      final noStaff = Store(MemoryAdapter());
+      expect(noStaff.requestApproval(kind: ApprovalKind.other, summary: 'x', requestedBy: 'yok'), 'err.need_staff');
+    });
+    test('bilinmeyen kişi adına onay talebi reddedilir', () {
+      final s = Store(MemoryAdapter(), initial: withApproval());
+      expect(s.requestApproval(kind: ApprovalKind.other, summary: 'x', requestedBy: 'yok'), 'err.import_invalid');
+      expect(s.data.approvals, hasLength(1));
     });
     test('onay kaydı olan personel silinemez', () {
       final s = Store(MemoryAdapter(), initial: withApproval());

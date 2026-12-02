@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'core/l10n.dart';
 import 'core/models.dart';
@@ -34,6 +35,58 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   int _tab = 0;
 
+  Future<void> _export(BuildContext context) async {
+    await Clipboard.setData(ClipboardData(text: widget.store.exportJson()));
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t('data.exported'))));
+    }
+  }
+
+  void _import(BuildContext context) {
+    final text = TextEditingController();
+    var errors = <String>[];
+    showDialog<void>(
+      context: context,
+      builder: (dialog) => StatefulBuilder(
+        builder: (ctx, setState) => AlertDialog(
+          title: Text(t('data.import_title')),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(t('data.import_hint')),
+                const SizedBox(height: 8),
+                TextField(controller: text, maxLines: 6),
+                if (errors.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text(t('data.import_errors'), style: TextStyle(color: Tokens.instance.color('danger'))),
+                  for (final e in errors.take(5))
+                    Text(e.startsWith('err.') ? t(e) : e, style: TextStyle(color: Tokens.instance.color('danger'))),
+                ],
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialog), child: Text(t('btn.cancel'))),
+            FilledButton(
+              onPressed: () {
+                final errs = widget.store.importJson(text.text);
+                if (errs.isEmpty) {
+                  Navigator.pop(dialog);
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t('data.import_done'))));
+                } else {
+                  setState(() => errors = errs);
+                }
+              },
+              child: Text(t('btn.import')),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -49,6 +102,16 @@ class _HomeShellState extends State<HomeShell> {
         return Scaffold(
           appBar: AppBar(
             title: Text('${t('app.title')} · ${t('app.subtitle')}'),
+            actions: [
+              PopupMenuButton<String>(
+                tooltip: t('data.menu'),
+                onSelected: (v) => v == 'export' ? _export(context) : _import(context),
+                itemBuilder: (_) => [
+                  PopupMenuItem(value: 'export', child: Text(t('btn.export'))),
+                  PopupMenuItem(value: 'import', child: Text(t('btn.import'))),
+                ],
+              ),
+            ],
           ),
           body: SafeArea(child: pages[_tab]),
           bottomNavigationBar: NavigationBar(
