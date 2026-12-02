@@ -6,6 +6,7 @@ import { t } from './core/l10n';
 import { BuildingScene, type Quality, type Selection } from './scene/BuildingScene';
 import { Editor } from './ui/Editor';
 import { Details } from './ui/Details';
+import { Approvals } from './ui/Approvals';
 
 const store = new Store(new LocalAdapter());
 
@@ -20,7 +21,7 @@ export default function App() {
   const [focusFloorId, setFocusFloorId] = useState<string | null>(null);
   const [quality, setQuality] = useState<Quality>(loadQuality);
   const [resetSignal, setResetSignal] = useState(0);
-  const [panel, setPanel] = useState<'details' | 'editor'>('editor');
+  const [panel, setPanel] = useState<'details' | 'editor' | 'approvals'>('editor');
   const [importErrors, setImportErrors] = useState<string[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -63,6 +64,7 @@ export default function App() {
     if (fileRef.current) fileRef.current.value = '';
   };
 
+  const pendingCount = data.approvals.filter((a) => a.status === 'pending').length;
   const floorsSorted = [...data.floors].sort((a, b) => b.order - a.order);
 
   return (
@@ -115,8 +117,13 @@ export default function App() {
           <div className="tabs">
             <button className={panel === 'details' ? 'on' : ''} onClick={() => setPanel('details')}>{t('nav.details')}</button>
             <button className={panel === 'editor' ? 'on' : ''} onClick={() => setPanel('editor')}>{t('nav.editor')}</button>
+            <button className={panel === 'approvals' ? 'on' : ''} onClick={() => setPanel('approvals')}>
+              {t('nav.approvals')}{pendingCount > 0 && <span className="count">{pendingCount}</span>}
+            </button>
           </div>
-          {panel === 'details' ? <Details data={data} selection={selection} /> : <Editor data={data} store={store} />}
+          {panel === 'details' && <Details data={data} selection={selection} />}
+          {panel === 'editor' && <Editor data={data} store={store} />}
+          {panel === 'approvals' && <Approvals data={data} store={store} />}
           <p className="muted small">{t('sync.local')}</p>
         </aside>
       </main>

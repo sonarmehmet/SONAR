@@ -72,3 +72,10 @@ h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: v
   .panel { border-left: 0; border-top: 1px solid var(--line); }
   .top { padding: 8px 12px; }
 }
+
+.count { margin-left: 6px; background: var(--accent); color: #04140a; border-radius: 99px; padding: 0 7px; font-size: 12px; font-weight: 700; }
+.approval { align-items: flex-start; }
+.approval p { margin: 4px 0; }
+.badge.pending { color: var(--warn); border-color: var(--warn); margin-left: 8px; }
+.badge.approved { color: var(--accent); border-color: var(--accent-dim); margin-left: 8px; }
+.badge.rejected { color: var(--danger); border-color: var(--danger); margin-left: 8px; }

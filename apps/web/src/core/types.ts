@@ -40,7 +40,7 @@ export interface SonarData {
   approvals: Approval[];
 }
 
-export type Collection = 'floors' | 'departments' | 'rooms' | 'staff' | 'appLinks';
+export type Collection = 'floors' | 'departments' | 'rooms' | 'staff' | 'appLinks' | 'approvals';
 
 export const emptyData = (): SonarData => ({
   schemaVersion: '0.2.0',

@@ -108,5 +108,7 @@
   "sync.cloud": "Bulut senkron açık",
   "sync.cloud_pending": "Senkronize ediliyor",
   "sync.cloud_error": "Bulut senkron hatası",
-  "sync.offline": "Çevrimdışı"
+  "sync.offline": "Çevrimdışı",
+  "err.staff_has_approvals": "Personelin onay kayıtları var; denetim için silinemez.",
+  "err.summary_required": "Özet gerekli."
 }
