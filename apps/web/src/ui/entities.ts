@@ -98,18 +98,27 @@ export function tabDef(tab: Tab, data: SonarData, t: L): TabDef {
 }
 
 /** Form değerlerinden tipli kayıt üretir. Hata anahtarı veya kayıt döner. */
-export function buildItem(def: TabDef, values: Record<string, string>, id: string | null):
-  { error: string } | { item: Record<string, unknown> } {
-  const item: Record<string, unknown> = { id: id ?? makeId(def.prefix) };
+/**
+ * Form değerlerinden kayıt üretir. Düzenlemede `existing` verilir: formda olmayan alanlar (roomId, tools,
+ * managerId, summaryEndpoint ...) KORUNUR; boş bırakılan isteğe bağlı form alanları kaldırılır.
+ */
+export function buildItem(
+  def: TabDef,
+  values: Record<string, string>,
+  id: string | null,
+  existing?: Record<string, unknown>,
+): { error: string } | { item: Record<string, unknown> } {
+  const item: Record<string, unknown> = { ...existing, id: id ?? makeId(def.prefix) };
   for (const f of def.fields) {
     const raw = (values[f.key] ?? '').trim();
     if (f.type === 'number') {
-      const n = Number(raw);
+      const n = raw === '' ? NaN : Number(raw);
       if (!Number.isInteger(n) || (f.min !== undefined && n < f.min) || (f.max !== undefined && n > f.max))
         return { error: 'err.import_invalid' };
       item[f.key] = n;
     } else if (raw === '') {
       if (!f.optional) return { error: f.key === 'name' ? 'err.name_required' : 'err.import_invalid' };
+      delete item[f.key];
     } else item[f.key] = raw;
   }
   if (def.collection === 'appLinks' && item.level === 'launch' && item.launchUrl && !/^https?:\/\//i.test(String(item.launchUrl)))

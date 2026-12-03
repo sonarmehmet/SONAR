@@ -25,7 +25,8 @@ export function Editor({ data, store }: { data: SonarData; store: Store }) {
     e.preventDefault();
     if (def.needs === 'err.need_floor' && data.floors.length === 0) { setError(def.needs); return; }
     if (def.needs === 'err.need_department' && data.departments.length === 0) { setError(def.needs); return; }
-    const built = buildItem(def, values, editingId);
+    const existing = editingId ? def.items().find((x) => x.id === editingId) : undefined;
+    const built = buildItem(def, values, editingId, existing);
     if ('error' in built) { setError(built.error); return; }
     const err = store.upsert(def.collection, built.item as { id: string });
     if (err) { setError(err); return; }
