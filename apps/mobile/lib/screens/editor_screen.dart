@@ -86,11 +86,10 @@ class _Row extends StatelessWidget {
 }
 
 class _TabScaffold extends StatelessWidget {
-  const _TabScaffold({required this.children, required this.onAdd, this.hint});
+  const _TabScaffold({required this.children, required this.onAdd});
 
   final List<Widget> children;
   final VoidCallback onAdd;
-  final String? hint;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -100,9 +99,7 @@ class _TabScaffold extends StatelessWidget {
           icon: const Icon(Icons.add),
           label: Text(t('btn.add')),
         ),
-        body: hint != null
-            ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(hint!, textAlign: TextAlign.center)))
-            : ListView(padding: const EdgeInsets.only(bottom: 88), children: children),
+        body: ListView(padding: const EdgeInsets.only(bottom: 88), children: children),
       );
 }
 
