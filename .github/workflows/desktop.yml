@@ -7,7 +7,7 @@ name: desktop
 on:
   push:
     branches: [main]
-    paths: ['apps/desktop/**', '.github/workflows/desktop.yml']
+    paths: ['apps/desktop/**', 'apps/web/**', 'shared/**', '.github/workflows/desktop.yml']
   workflow_dispatch:
 permissions:
   contents: write

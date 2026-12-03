@@ -88,3 +88,25 @@ h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: v
 .metrics dt { color: var(--muted, #8a9199); font-size: 12px; }
 .metrics dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 600; }
 .metrics.old { opacity: .6; }
+
+.floors button { display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; }
+.floors .n { font-size: 11px; color: var(--muted); background: var(--bg); border-radius: 99px; padding: 0 7px; }
+.floors button.on .n { color: #fff; background: rgba(0,0,0,.25); }
+.stats { position: absolute; top: 12px; left: 12px; z-index: 2; display: flex; gap: 8px; flex-wrap: wrap; max-width: calc(100% - 24px); }
+.stats span, .stat-btn { background: rgba(18,21,23,.88); border: 1px solid var(--line); border-radius: 99px; padding: 4px 12px; font-size: 13px; color: var(--muted); min-height: 0; }
+.stats b { color: var(--text); font-size: 15px; margin-right: 3px; }
+.stat-btn { cursor: pointer; border-color: var(--warn); color: var(--warn); }
+.legend { position: absolute; bottom: 12px; left: 12px; z-index: 2; display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--muted);
+  background: rgba(18,21,23,.88); border: 1px solid var(--line); border-radius: var(--radius); padding: 6px 10px; max-width: calc(100% - 24px); }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--muted); margin-right: 7px; }
+.legend .dot { margin-right: 0; }
+.dot.working { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+.dot.waiting { background: var(--warn); }
+.dot.error { background: var(--danger); }
+.empty { z-index: 1; }
+.empty .cta { pointer-events: auto; justify-self: center; margin-top: 14px; padding: 10px 22px; font-size: 15px; }
+.quick { display: grid; grid-template-columns: 1fr auto; gap: 6px; margin-top: 10px; }
+.quick button { grid-column: 1 / -1; }
+.status-select { width: auto; min-height: 30px; padding: 2px 6px; }
+.details h3 { font-size: 18px; }

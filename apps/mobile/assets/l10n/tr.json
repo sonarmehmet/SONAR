@@ -126,5 +126,18 @@
   "summary.no_endpoint": "Özet yolu tanımlı değil.",
   "summary.err.missing": "Özet belgesi bulunamadı.",
   "summary.err.read": "Özet okunamadı (izin veya bağlantı).",
-  "summary.err.local": "Özet için bulut bağlantısı gerekir."
+  "summary.err.local": "Özet için bulut bağlantısı gerekir.",
+  "stat.floors": "Kat",
+  "stat.departments": "Departman",
+  "stat.staff": "Personel",
+  "stat.pending": "Bekleyen onay",
+  "legend.title": "Gösterge",
+  "legend.human": "Küre: insan",
+  "legend.ai": "Elmas: AI",
+  "quick.add_floor": "İlk katı ekle",
+  "quick.add_staff": "Personel ekle",
+  "quick.add_department": "Departman ekle",
+  "quick.name_hint": "Ad yaz",
+  "scene.empty_block": "Boş",
+  "btn.view_editor": "Düzenleyiciyi aç"
 }

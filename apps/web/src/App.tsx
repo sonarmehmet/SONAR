@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'reac
 import type { Store } from './core/store';
 import type { SyncStatus } from './core/sync';
 import { layoutBuilding } from './core/layout';
+import { makeId } from './core/store';
 import { t } from './core/l10n';
 import { BuildingScene, type Quality, type Selection } from './scene/BuildingScene';
 import { Editor } from './ui/Editor';
@@ -22,7 +23,7 @@ export default function App({ store, onSignOut, readDoc }: { store: Store; onSig
   const [focusFloorId, setFocusFloorId] = useState<string | null>(null);
   const [quality, setQuality] = useState<Quality>(loadQuality);
   const [resetSignal, setResetSignal] = useState(0);
-  const [panel, setPanel] = useState<'details' | 'editor' | 'approvals'>('editor');
+  const [panel, setPanel] = useState<'details' | 'editor' | 'approvals'>('details');
   const [importErrors, setImportErrors] = useState<string[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -108,11 +109,22 @@ export default function App({ store, onSignOut, readDoc }: { store: Store; onSig
           <h2>{t('nav.floors')}</h2>
           <button className={focusFloorId === null ? 'on' : ''} onClick={() => setFocusFloorId(null)}>{t('btn.all_floors')}</button>
           {floorsSorted.map((f) => (
-            <button key={f.id} className={focusFloorId === f.id ? 'on' : ''} onClick={() => setFocusFloorId(f.id)}>{f.name}</button>
+            <button key={f.id} className={focusFloorId === f.id ? 'on' : ''} onClick={() => setFocusFloorId(f.id)}>{f.name}<span className="n">{data.departments.filter((d) => d.floorId === f.id).length + data.rooms.filter((r) => r.floorId === f.id).length}</span></button>
           ))}
         </aside>
 
         <section className="stage">
+          <div className="stats" aria-label="özet">
+            <span><b>{data.floors.length}</b> {t('stat.floors')}</span>
+            <span><b>{data.departments.length}</b> {t('stat.departments')}</span>
+            <span><b>{data.staff.length}</b> {t('stat.staff')}</span>
+            <span><b>{data.staff.filter((s) => s.status === 'working').length}</b> {t('status.working')}</span>
+            {pendingCount > 0 && <button className="stat-btn" onClick={() => setPanel('approvals')}><b>{pendingCount}</b> {t('stat.pending')}</button>}
+          </div>
+          <div className="legend" aria-label={t('legend.title')}>
+            {(['idle', 'working', 'waiting', 'error'] as const).map((k) => <span key={k}><i className={`dot ${k}`} />{t(`status.${k}`)}</span>)}
+            <span>{t('legend.human')}</span><span>{t('legend.ai')}</span>
+          </div>
           {ready && (
             <BuildingScene
               data={data} layouts={layouts} selection={selection} focusFloorId={focusFloorId}
@@ -120,7 +132,11 @@ export default function App({ store, onSignOut, readDoc }: { store: Store; onSig
             />
           )}
           {ready && data.floors.length === 0 && (
-            <div className="empty"><h2>{t('building.empty.title')}</h2><p>{t('building.empty.hint')}</p></div>
+            <div className="empty"><h2>{t('building.empty.title')}</h2><p>{t('building.empty.hint')}</p>
+              <button className="primary cta" onClick={() => {
+                store.upsert('floors', { id: makeId('kat'), name: 'Zemin', order: 0, plateCols: 16, plateRows: 10 });
+                setPanel('editor');
+              }}>{t('quick.add_floor')}</button></div>
           )}
         </section>
 
@@ -132,7 +148,7 @@ export default function App({ store, onSignOut, readDoc }: { store: Store; onSig
               {t('nav.approvals')}{pendingCount > 0 && <span className="count">{pendingCount}</span>}
             </button>
           </div>
-          {panel === 'details' && <Details data={data} selection={selection} readDoc={readDoc} />}
+          {panel === 'details' && <Details data={data} store={store} selection={selection} readDoc={readDoc} />}
           {panel === 'editor' && <Editor data={data} store={store} />}
           {panel === 'approvals' && <Approvals data={data} store={store} />}
           <p className={`muted small${syncStatus === 'error' ? ' error' : ''}`} role="status">{syncNote}</p>
