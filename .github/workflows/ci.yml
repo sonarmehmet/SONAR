@@ -23,3 +23,19 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+  mobile:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: apps/mobile } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      # Platform klasörleri depoda tutulmaz; burada üretilir (lib/ ve pubspec.yaml'a dokunmaz).
+      - run: flutter create . --platforms=android --project-name sonar_mobile --org com.sonar
+      # flutter create'in örnek testi bu uygulamayı bilmez.
+      - run: rm -f test/widget_test.dart
+      - run: bash tool/sync_shared.sh --check
+      - run: flutter pub get
+      # Kod henüz hiç derlenmedi: stil bilgileri (info) değil, hata ve uyarılar kırmızı yapar.
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test
