@@ -24,5 +24,6 @@ Sonraki sürümler: görev/alt görev/devir, toplantı, mesaj, bildirim, rapor, 
 7. Mobil ve masaüstü aynı sözleşmeyi kullanır.
 8. Metinler ve renkler ortak dosyalardan (`shared/`) alınır; kodda sabit renk/metin yok.
 9. Sahte veri yok; veriyi kullanıcı girer. Senkron `SyncAdapter` arkasındadır (docs/01 K1). WACC bağlantısı en son eklenir.
+10b. Özet eşlemesi `shared/test-vectors/summary.json` ile doğrulanır; mobil aynı vektörleri geçmelidir (stale: >24 sa veya updatedAt yok; tam sayı olmayan değer 0).
 10. Yerleşim kuralı `shared/reference/layout.mjs` + `shared/test-vectors/layout.json`; mobil ve web bunu birebir uygular.
 11. Silme, bağlı kayıt varken engellenir.

@@ -1,0 +1,28 @@
+{
+  "_aciklama": "sonar-finance stats/summary -> AppSummary eşleme vektörleri (web ve mobil aynı sonucu vermeli). now yerel saat 2026-12-03T12:00; ay anahtarı 2026-12.",
+  "now": "2026-12-03T12:00:00",
+  "cases": [
+    {
+      "ad": "taze belge",
+      "raw": { "receivableMinor": 150000, "payableMinor": 99950, "cashMinor": 12345, "bankMinor": 1000000,
+               "months": { "2026-12": { "incomeMinor": 500000, "expenseMinor": 120000 }, "2026-11": { "incomeMinor": 1, "expenseMinor": 1 } },
+               "updatedAt": "2026-12-03T10:00:00" },
+      "currency": "TRY",
+      "status": "ok",
+      "values": { "receivable": 150000, "payable": 99950, "cash": 12345, "bank": 1000000, "monthIncome": 500000, "monthExpense": 120000 }
+    },
+    {
+      "ad": "24 saatten eski -> stale; içinde bulunulan ay yoksa 0",
+      "raw": { "receivableMinor": 5, "payableMinor": 0, "cashMinor": 0, "bankMinor": 0, "months": {}, "updatedAt": "2026-12-01T10:00:00" },
+      "status": "stale",
+      "values": { "receivable": 5, "payable": 0, "cash": 0, "bank": 0, "monthIncome": 0, "monthExpense": 0 }
+    },
+    {
+      "ad": "updatedAt yok -> stale; tam sayı olmayan değer 0",
+      "raw": { "receivableMinor": 1.5, "payableMinor": "7", "cashMinor": 10 },
+      "status": "stale",
+      "values": { "receivable": 0, "payable": 0, "cash": 10, "bank": 0, "monthIncome": 0, "monthExpense": 0 }
+    },
+    { "ad": "belge yok -> error", "raw": null, "status": "error", "errorKey": "summary.err.missing", "values": {} }
+  ]
+}

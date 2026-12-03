@@ -28,7 +28,7 @@ Son güncelleme: 2026-12-03 · Sözleşme: v0.2.0 · Aşama: kodlama (kullanıc�
 | F1 | Web: 3D bina, düzenleyici, ayrıntı paneli, içe/dışa aktarma, **onay merkezi** | Ajan 3 (Ajan 1 yazdı) | **bitti**; vitest 46/46, tsc, vite build, tarayıcıda uçtan uca denendi |
 | F2 | Mobil Flutter uygulaması | Ajan 2 | **kod yazıldı, DERLENMEDİ/TEST EDİLMEDİ** (ortamda Flutter yok): modeller, doğrulama, yerleşim portu, depo, yerel adaptör, 2D kat planı, düzenleyici, onay ekranı, testler. Sıradaki: `flutter create . --platforms=android` + `flutter analyze` + `flutter test` (bkz. `apps/mobile/README.md`) |
 | F3 | Senkron: web bulut adaptörü + giriş (kod hazır, sahte arka uçla testli); gerçek Firebase projesi bağlanınca canlı denenecek; mobil adaptör | Ajan 3 + 2 | web **kod bitti, gerçek Firestore'da denenmedi**; mobil bekliyor |
-| F4 | `launch` çalışıyor; `summary` sözleşmesi + kural parçası yazıldı (docs/03, `shared/schemas/app-summary.schema.json`, `firebase/sonar.rules.fragment`); okuyucu uygulaması ve `action` (docs/04 okunacak) yok | Ajan 1 | sözleşme taslağı **bitti**, uygulama başlamadı |
+| F4 | `launch` çalışıyor; `summary` sözleşmesi + kural parçası yazıldı (docs/03, `shared/schemas/app-summary.schema.json`, `firebase/sonar.rules.fragment`); web `summary` okuyucusu yazıldı (`apps/web/src/core/summary.ts`, `ui/SummaryView.tsx`; ortak vektör `shared/test-vectors/summary.json`, l10n `metric.*`/`summary.*`); `action` (docs/04 okunacak) yok | Ajan 1 | web okuyucu **bitti** (gerçek Firestore'da denenmedi), mobil okuyucu Ajan 2'de |
 | F5 | SONAR Mühendislik uygulaması | — | başlamadı |
 | F6 | AI personel hiyerarşisi, görev devri, toplantı, onay merkezi | — | başlamadı |
 | F7 | WACC bağlantısı | Ajan 1 | en son |

@@ -1,12 +1,13 @@
 import type { SonarData } from '../core/types';
 import { t } from '../core/l10n';
 import type { Selection } from '../scene/BuildingScene';
+import { SummaryView, type ReadDoc } from './SummaryView';
 
 function openLaunch(url: string | undefined) {
   if (url && /^https?:\/\//i.test(url)) window.open(url, '_blank', 'noopener,noreferrer');
 }
 
-export function Details({ data, selection }: { data: SonarData; selection: Selection | null }) {
+export function Details({ data, selection, readDoc }: { data: SonarData; selection: Selection | null; readDoc?: ReadDoc }) {
   if (!selection) return <p className="muted">{t('detail.select')}</p>;
   const dep = selection.kind === 'department' ? data.departments.find((d) => d.id === selection.id) : undefined;
   const room = selection.kind === 'room' ? data.rooms.find((r) => r.id === selection.id) : undefined;
@@ -44,6 +45,7 @@ export function Details({ data, selection }: { data: SonarData; selection: Selec
               <li key={a.id}>
                 <span>{a.name}<small className="muted"> · {t(`level.${a.level}`)}</small></span>
                 {a.level === 'launch' && a.launchUrl && <button className="primary" onClick={() => openLaunch(a.launchUrl)}>{t('btn.open')}</button>}
+                {a.level === 'summary' && <SummaryView appId={a.id} path={a.summaryEndpoint} readDoc={readDoc} />}
               </li>
             ))}
           </ul>

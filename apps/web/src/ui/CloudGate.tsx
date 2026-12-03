@@ -5,11 +5,12 @@ import { LocalAdapter } from '../core/sync';
 import { Store } from '../core/store';
 import { t } from '../core/l10n';
 import App from '../App';
+import type { ReadDoc } from './SummaryView';
 
 type Phase =
   | { kind: 'loading' }
   | { kind: 'login' }
-  | { kind: 'ready'; store: Store };
+  | { kind: 'ready'; store: Store; readDoc: ReadDoc };
 
 /** Bulut yapılandırılmışsa: giriş → bulut deposu → uygulama. Çıkışta depo bırakılır. */
 export function CloudGate({ cfg }: { cfg: CloudConfig }) {
@@ -34,13 +35,13 @@ export function CloudGate({ cfg }: { cfg: CloudConfig }) {
         await store.init(new LocalAdapter());
         if (cancelled) { store.dispose(); return; }
         storeRef.current = store;
-        setPhase({ kind: 'ready', store });
+        setPhase({ kind: 'ready', store, readDoc: (p) => backend.getDoc(p) });
       });
     }).catch(() => { if (!cancelled) setPhase({ kind: 'login' }); setAuthError(true); });
     return () => { cancelled = true; off?.(); storeRef.current?.dispose(); };
   }, [cfg]);
 
-  if (phase.kind === 'ready') return <App store={phase.store} onSignOut={() => void authRef.current?.signOut()} />;
+  if (phase.kind === 'ready') return <App store={phase.store} readDoc={phase.readDoc} onSignOut={() => void authRef.current?.signOut()} />;
   if (phase.kind === 'loading') return <div className="gate"><p className="muted">{t('auth.loading')}</p></div>;
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {

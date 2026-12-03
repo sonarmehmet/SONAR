@@ -82,3 +82,9 @@ h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: v
 
 .gate { min-height: 100%; display: grid; place-items: center; padding: 16px; }
 .gate-card { width: min(380px, 100%); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin: 0; }
+
+.summary { width: 100%; margin-top: 6px; }
+.metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin: 6px 0; }
+.metrics dt { color: var(--muted, #8a9199); font-size: 12px; }
+.metrics dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 600; }
+.metrics.old { opacity: .6; }

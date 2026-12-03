@@ -7,12 +7,13 @@ import { BuildingScene, type Quality, type Selection } from './scene/BuildingSce
 import { Editor } from './ui/Editor';
 import { Details } from './ui/Details';
 import { Approvals } from './ui/Approvals';
+import type { ReadDoc } from './ui/SummaryView';
 
 function loadQuality(): Quality {
   try { return localStorage.getItem('sonar.quality') === 'low' ? 'low' : 'high'; } catch { return 'high'; }
 }
 
-export default function App({ store, onSignOut }: { store: Store; onSignOut?: () => void }) {
+export default function App({ store, onSignOut, readDoc }: { store: Store; onSignOut?: () => void; readDoc?: ReadDoc }) {
   const data = useSyncExternalStore(store.subscribe, store.getSnapshot);
   const ready = true; // depo, App'e verilmeden önce yüklenmiş olur (Root/CloudGate)
   const [syncStatus, setSyncStatus] = useState<SyncStatus>(() => store.adapter.status?.() ?? 'idle');
@@ -131,7 +132,7 @@ export default function App({ store, onSignOut }: { store: Store; onSignOut?: ()
               {t('nav.approvals')}{pendingCount > 0 && <span className="count">{pendingCount}</span>}
             </button>
           </div>
-          {panel === 'details' && <Details data={data} selection={selection} />}
+          {panel === 'details' && <Details data={data} selection={selection} readDoc={readDoc} />}
           {panel === 'editor' && <Editor data={data} store={store} />}
           {panel === 'approvals' && <Approvals data={data} store={store} />}
           <p className={`muted small${syncStatus === 'error' ? ' error' : ''}`} role="status">{syncNote}</p>
