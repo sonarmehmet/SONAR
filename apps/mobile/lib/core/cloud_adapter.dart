@@ -70,6 +70,7 @@ class CloudAdapter extends SyncAdapter {
   final Set<void Function(SyncStatus)> _statusCbs = {};
   void Function(SonarData)? _remoteCb;
   bool _adopting = false;
+  bool _adoptAgain = false;
 
   String get _base => 'sonar_companies/$_companyId';
 
@@ -224,12 +225,21 @@ class CloudAdapter extends SyncAdapter {
 
   /// Açılışta sunucu boştu (load -> null); başka bir cihaz şirketi oluşturunca ilk kez burada benimsenir.
   void _adoptRoot() {
-    if (_adopting) return;
+    if (_adopting) {
+      _adoptAgain = true; // okuma sürerken olay geldi: sonuç eski olabilir, bitince yeniden dene
+      return;
+    }
     _adopting = true;
     _backend.getDoc(_base).then<void>(
       (root) {
         _adopting = false;
+        final again = _adoptAgain;
+        _adoptAgain = false;
         final cb = _remoteCb;
+        if (root == null && again && cb != null) {
+          _adoptRoot();
+          return;
+        }
         if (root == null || cb == null || _known != null || _pending > 0 || _dirty) return;
         final built = _tryBuild(root);
         if (built == null) {

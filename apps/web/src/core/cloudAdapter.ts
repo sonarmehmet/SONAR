@@ -155,12 +155,16 @@ export class CloudAdapter implements SyncAdapter {
 
   /** Açılışta sunucu boştu (load → null); başka bir cihaz şirketi oluşturunca ilk kez burada benimsenir. */
   private adopting = false;
+  private adoptAgain = false;
   private adoptRoot(): void {
-    if (this.adopting) return;
+    if (this.adopting) { this.adoptAgain = true; return; } // okuma sürerken olay geldi: bitince yeniden dene
     this.adopting = true;
     void this.backend.getDoc(this.base).then(
       (root) => {
         this.adopting = false;
+        const again = this.adoptAgain;
+        this.adoptAgain = false;
+        if (!root && again && this.remoteCb) { this.adoptRoot(); return; }
         if (!root || !this.remoteCb || this.known || this.pending > 0 || this.dirty) return;
         this.known = this.build(root);
         this.remoteCb(this.known);

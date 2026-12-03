@@ -211,3 +211,26 @@ describe('Store + CloudAdapter', () => {
     sA.dispose();
   });
 });
+
+describe('adoptRoot yarışı', () => {
+  it('ilk okuma sürerken gelen yazma kaybolmaz', async () => {
+    const root = { schemaVersion: '0.2.0', company: { id: 'c', name: 'Ş' } };
+    let docs: Record<string, unknown> | null = null;
+    const cbs: Record<string, (ev: { docs: { id: string; data: Record<string, unknown> }[] }) => void> = {};
+    const backend = {
+      getDoc: async () => (docs ? (docs as Record<string, unknown>) : null),
+      listDocs: async () => [],
+      commit: async () => undefined,
+      listenDocs: (path: string, cb: (ev: { docs: { id: string; data: Record<string, unknown> }[] }) => void) => { cbs[path] = cb; cb({ docs: [] }); return () => undefined; },
+    } as never;
+    const a = new CloudAdapter(backend, 'c');
+    const got: unknown[] = [];
+    expect(await a.load()).toBeNull();
+    a.subscribe((d) => got.push(d));
+    await Promise.resolve();
+    docs = root; // okuma (null döndü) sürerken sunucuya yazıldı
+    cbs['sonar_companies/c/floors']({ docs: [{ id: 'k0', data: { id: 'k0', name: 'Zemin', order: 0, plateCols: 12, plateRows: 8 } }] });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(got).toHaveLength(1);
+  });
+});
