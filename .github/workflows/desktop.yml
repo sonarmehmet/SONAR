@@ -1,0 +1,76 @@
+# Windows masaüstü (.exe): web arayüzünü derler, Electron ile tek dosyalık taşınabilir .exe yapar,
+# GitHub Releases'te "desktop-latest" sürümüne koyar. İmzasız (Windows SmartScreen uyarı verir).
+# Bulut (Firebase) isteğe bağlı: depo Secrets'ına VITE_FIREBASE_API_KEY, VITE_FIREBASE_AUTH_DOMAIN,
+# VITE_FIREBASE_PROJECT_ID, VITE_FIREBASE_APP_ID, VITE_SONAR_COMPANY_ID girilirse .exe bulutlu olur;
+# girilmezse yerel modda çalışır.
+name: desktop
+on:
+  push:
+    branches: [main]
+    paths: ['apps/desktop/**', '.github/workflows/desktop.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+
+      - name: Web derle (göreli yol; file:// için)
+        working-directory: apps/web
+        env:
+          VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
+          VITE_SONAR_COMPANY_ID: ${{ secrets.VITE_SONAR_COMPANY_ID }}
+        run: |
+          npm ci 2>&1 | tee ../../build-web.log
+          npm run build -- --base=./ 2>&1 | tee -a ../../build-web.log
+
+      - name: Masaüstü paketi (.exe)
+        working-directory: apps/desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          npm install --no-audit --no-fund 2>&1 | tee ../../build-desktop.log
+          v=$(npm ls electron electron-builder --depth=0 2>&1 | grep -E 'electron' | tr '\n' ' ' || true)
+          echo "::notice title=çözülen sürümler::$v"
+          npm run pack 2>&1 | tee -a ../../build-desktop.log
+          ls -la release
+
+      - name: Hata ayrıntısı (son log satırları)
+        if: failure()
+        run: |
+          for f in build-web.log build-desktop.log; do
+            [ -f "$f" ] || continue
+            msg=$(tail -n 60 "$f" | sed 's/\r//g; s/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            echo "::error title=$f::${msg:0:60000}"
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SONAR-windows
+          path: apps/desktop/release/*.exe
+          if-no-files-found: error
+
+      - name: Eski sürümü kaldır (etiket yeni commit'e taşınsın)
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release delete desktop-latest --cleanup-tag --yes || true
+
+      - name: Sürüm yayınla (desktop-latest)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: desktop-latest
+          target_commitish: ${{ github.sha }}
+          name: SONAR Masaüstü (Windows) - son derleme
+          prerelease: true
+          body: |
+            SONAR Windows masaüstü uygulaması (taşınabilir .exe, kurulum gerektirmez).
+            Commit: ${{ github.sha }}
+            Not: İmzasızdır; Windows "Bilinmeyen yayıncı" uyarısı verirse "Ek bilgi" -> "Yine de çalıştır".
+          files: apps/desktop/release/*.exe

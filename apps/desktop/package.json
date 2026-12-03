@@ -1,0 +1,28 @@
+{
+  "name": "sonar-desktop",
+  "productName": "SONAR",
+  "version": "0.1.0",
+  "description": "SONAR Dijital Ofis - Windows masaüstü uygulaması (web arayüzünü sarar)",
+  "author": "SONAR",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "copy-web": "node scripts/copy-web.cjs",
+    "pack": "node scripts/copy-web.cjs && electron-builder --win portable --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "latest",
+    "electron-builder": "latest"
+  },
+  "build": {
+    "appId": "com.sonar.digitaloffice",
+    "productName": "SONAR",
+    "artifactName": "SONAR-${version}-portable.exe",
+    "directories": { "output": "release" },
+    "files": ["main.cjs", "app/**/*"],
+    "forceCodeSigning": false,
+    "win": {
+      "target": [{ "target": "portable", "arch": ["x64"] }]
+    }
+  }
+}
